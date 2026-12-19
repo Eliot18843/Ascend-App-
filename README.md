@@ -15,7 +15,11 @@ The first time you open the link, the app shows you how. In short:
 - **iPhone (Safari):** tap **Share**, then **Add to Home Screen**, then **Add**.
 - **Android (Chrome):** tap **⋮**, then **Install app**.
 
-Then open **Ascension** from your home screen, create your profile and set up the app in 2 minutes.
+Then open **Ascension** from your home screen and create your profile.
+
+## Your AI builds your app
+
+Every new user gets an app made for them. Ascension gives you a message to paste into ChatGPT, Gemini or Claude. The AI interviews you about everything: your schedule, goals, weak points, sport, looks, the skills you want to master, your favourite TikToks and quotes. Then it gives you a code to paste back into the app, which builds your routine, lessons and quests from it. Free, 10 to 20 minutes. You can change anything later the same way (Moi, Ton IA), or set things up by hand.
 
 ## Features
 
@@ -24,6 +28,6 @@ Then open **Ascension** from your home screen, create your profile and set up th
 - **Side quests:** short daily missions to build 14 skills, from discipline and deep work to public speaking, sales, leadership and cooking.
 - **Workouts:** home or gym program with step-by-step exercise guides and animations, sprints and boxing drills.
 - **Explore:** find street workouts, tracks, pitches, parks and viewpoints near you, and capture them on site.
-- **Setup wizard:** tailor the app to your schedule, sport, goals and habits.
+- **AI or manual setup:** your AI tailors the whole app to you, or use the 2-minute wizard.
 
 Your data stays on your device.
