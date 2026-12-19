@@ -17,9 +17,11 @@ The first time you open the link, the app shows you how. In short:
 
 Then open **Ascension** from your home screen and create your profile.
 
-## Your AI builds your app
+## Made for you in 2 minutes
 
-Every new user gets an app made for them. Ascension gives you a message to paste into ChatGPT, Gemini or Claude. The AI interviews you about everything: your schedule, goals, weak points, sport, looks, the skills you want to master, your favourite TikToks and quotes. Then it gives you a code to paste back into the app, which builds your routine, lessons and quests from it. Free, 10 to 20 minutes. You can change anything later the same way (Moi, Ton IA), or set things up by hand.
+After your profile, Ascension asks simple tap-to-answer questions: your rhythm, school or work hours (approximate is fine), what you want to improve, your sport, what you want to master this year. Nothing to look up. The app builds your routine, lessons and quests from your answers right away.
+
+Want it even more personal? Optional: the app gives you a message for ChatGPT, Gemini or Claude that already contains your answers. The AI replies at once with a code to paste back: custom lessons for any other passion, tasks for your weak points, your own quotes and challenges. You can change anything later the same way (Moi, Ton IA).
 
 ## Features
 
@@ -28,6 +30,7 @@ Every new user gets an app made for them. Ascension gives you a message to paste
 - **Side quests:** short daily missions to build 14 skills, from discipline and deep work to public speaking, sales, leadership and cooking.
 - **Workouts:** home or gym program with step-by-step exercise guides and animations, sprints and boxing drills.
 - **Explore:** find street workouts, tracks, pitches, parks and viewpoints near you, and capture them on site.
-- **AI or manual setup:** your AI tailors the whole app to you, or use the 2-minute wizard.
+- **Simple setup:** tap-to-answer questions, plus optional AI personalisation.
+- **15 skills to master:** languages, guitar, piano, drawing, video editing, business, writing, code, chess, trading and more, each with a lesson per theme.
 
 Your data stays on your device.
