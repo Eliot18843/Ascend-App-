@@ -206,6 +206,20 @@ details.kn li{padding:3px 0;font-size:15px}
 .filebtn{position:relative;overflow:hidden;display:block;text-align:center;box-sizing:border-box}
 .filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .dbox .err{color:#ffb4a8;min-height:1em;margin:6px 0 0}
+#instw{position:fixed;inset:0;z-index:31;background:var(--bg);overflow-y:auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.insthero{text-align:center;padding-top:18px}
+.insthero img{border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.insthero h2{margin:14px 0 6px}
+#instw .btn{width:100%;margin-top:10px}
+.inst{list-style:none;margin:16px 0 8px;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:st}
+.inst li{display:flex;gap:12px;align-items:center;background:var(--surf);border-radius:14px;padding:12px;font-size:15px;line-height:1.35}
+.inst .ii{width:40px;height:40px;flex:none;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:20px;color:var(--sky,#2d7ff9);font-weight:800}
+.inst .ii svg{width:22px;height:22px}
+.cwav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.cwav button{font-size:24px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf)}
+.cwav button[aria-pressed=true]{border-color:var(--pine);background:var(--pine)}
+.cwerr{color:var(--rose)!important;min-height:1em;margin:0;font-size:14px}
+.meav{font-size:30px;width:52px;height:52px;border-radius:16px;background:var(--surf2);display:grid;place-items:center;flex:none;margin-right:10px}
 #cfgw{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .cwin{max-width:520px;margin:0 auto;padding:14px 20px 40px}
 .cwtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
@@ -454,7 +468,7 @@ document.addEventListener('touchmove',e=>{const sc=SCR(),inSc=sc&&e.target.close
   document.addEventListener('focusout',()=>setTimeout(()=>{if(typing())return;try{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}watch()},150));
 })();
 document.addEventListener('touchstart',e=>{const sc=SCR();if(!sc||!e.target.closest||!e.target.closest('#scroll'))return;const m=sc.scrollHeight-sc.clientHeight;if(m<=0)return;if(sc.scrollTop<=0)sc.scrollTop=1;else if(sc.scrollTop>=m)sc.scrollTop=m-1},{passive:true});
-const APP_V='21 · 19 déc.';
+const APP_V='22 · 19 déc.';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -1240,12 +1254,15 @@ function cwDraft(){
   const fx=id=>{const o=fixOf(id);return o?{n:o.n||FIXD[id].n,days:o.days.slice(),f:o.f,t:o.t}:null};
   return {wakeS:c.wakeS||CFG.wake.school||'06:30',wakeF:c.wakeF||CFG.wake.free||'07:00',bed:bedOf(),
     hasSchool:c.school?Object.values(c.school).some(Boolean):true,school:c.school?clone(c.school):school,schoolOverride:!!c.schoolOverride,zone:c.zone||'C',
-    goal:c.goal||(CFG.goal===BASE.goal&&WEBV?'':CFG.goal),place:S.main.gymStart?'gym':'home',level:c.level||0,sprint:c.sprint!==false,box:c.box!==false,
+    goal:c.goal||(CFG.goal===BASE.goal&&WEBV?'':CFG.goal),me:{n:(S.main.me&&S.main.me.n)||'',a:(S.main.me&&S.main.me.a)||AV[0]},place:S.main.gymStart?'gym':'home',level:c.level||0,sprint:c.sprint!==false,box:c.box!==false,
     club:fx('foot'),extra:fx('cperso'),hard:Array.isArray(c.hard)?c.hard.slice():[0,1,2,3,4,5,6],sq:Array.isArray(c.sq)?c.sq.slice():SQ.map(x=>x.id),
     looksOff:Array.isArray(c.looksOff)?c.looksOff.slice():[],trading:c.trading!==false,games:c.games!==false};
 }
 const CWN=12;
-function cwOpen(){CW={i:0,d:cwDraft()};cwRender()}
+const AV=['🏔️','🔥','⚡','🦁','🐺','🦅','🥊','⚽','🎯','🚀','🌊','👑'];
+const meOK=m=>!!m&&typeof m.n==='string'&&/^[\p{L}\p{N} ._-]{2,20}$/u.test(m.n.trim());
+function cwOpen(mode){CW={i:0,d:cwDraft(),mode:mode||'full'};cwRender()}
+function gate(){if(!WEBV||S.main.me&&meOK(S.main.me))return;cwOpen(S.main.setup||S.main.profile||Object.keys(S.months).length||(S.main.mods||[]).length?'sign':'full')}
 function cwClose(){CW=null;const w=$('#cfgw');if(w)w.remove()}
 function fixBlock(k,o,label,ph){
   const on=!!o,v=o||{n:'',days:[],f:'18:00',t:'19:30'};
@@ -1253,7 +1270,7 @@ function fixBlock(k,o,label,ph){
 }
 function cwStep(i,d){
   switch(i){
-    case 0:return ['Bienvenue dans Ascension','On règle l’app pour toi : 11 petites étapes, 2 minutes. Tu pourras tout changer plus tard dans Moi.',`<button class="btn" data-cwnext>Commencer</button><button class="btn ghost" data-cwimport>J’ai déjà mes données</button>`,1];
+    case 0:{const me=d.me||{};return [CW.mode==='full'?'Bienvenue ! Crée ton profil':'Ton profil','Choisis un pseudo et un avatar. Ton profil reste sur ton téléphone.',`<label class="cwl">Ton pseudo (pas ton vrai nom)<input data-cw="me.n" value="${esc(me.n||'')}" maxlength="20" autocomplete="nickname" autocapitalize="off" placeholder="Ex. Summit_47"></label><p class="cwl">Ton avatar</p><div class="cwav">${AV.map(a=>`<button data-cwset="me.a" data-v="${a}" aria-pressed="${me.a===a}" aria-label="Avatar ${a}">${a}</button>`).join('')}</div><p class="err cwerr" id="cwerr"></p>`+(CW.mode==='full'?`<button class="btn" data-cwnext>Suivant</button><button class="btn ghost" data-cwimport>J’ai déjà mes données</button>`:`<button class="btn" data-cwsign>Valider</button>`),1]}
     case 1:return ['Ton rythme','L’app cale ta journée sur ces horaires.',`<label class="cwl">Réveil les jours de cours${tsel('wakeS',d.wakeS,'05:00','09:00')}</label><label class="cwl">Réveil les jours sans cours${tsel('wakeF',d.wakeF,'06:00','10:30')}</label><label class="cwl">Coucher${tsel('bed',d.bed,'20:00','23:45')}</label>`];
     case 2:{const imp=S.main.profile&&S.main.profile.tt;return ['Tes cours',imp&&!d.schoolOverride?'Ton emploi du temps importé est utilisé.':'Tes horaires de cours, du premier au dernier.',
       (imp?`<label class="cwck"><input type="checkbox" data-cwck="schoolOverride"${d.schoolOverride?' checked':''}> Remplacer mon emploi du temps importé par ces horaires simples</label>`:'')+
@@ -1267,13 +1284,13 @@ function cwStep(i,d){
     case 8:return ['Tes quêtes secondaires','Une mini-quête de 10 à 20 min par jour, en bonus. Garde les compétences qui t’intéressent.',`<div class="cwchips">${SQ.map(x=>`<button data-cwsq="${x.id}" aria-pressed="${d.sq.includes(x.id)}">${esc(x.n)}</button>`).join('')}</div><div class="cwrow"><button class="btn ghost" data-cwsqall="1">Tout</button><button class="btn ghost" data-cwsqall="0">Aucune</button></div>`];
     case 9:return ['Ta routine looks','Garde ce que tu veux faire chaque jour.',`<div class="cwchips">${Object.keys(BASE.LM).map(id=>`<button data-cwlk="${id}" aria-pressed="${!d.looksOff.includes(id)}">${esc(BASE.LM[id].t)}</button>`).join('')}</div>`];
     case 10:return ['Trading et plaisirs','',`<p class="cwl">Apprendre le trading (en simulation)</p>${yn('trading',d.trading)}<p class="cwl">Jeux vidéo, débloqués après l’activité difficile</p>${yn('games',d.games)}`];
-    case 11:return ['C’est prêt','Ton app est réglée pour toi. Tout reste modifiable dans Moi, « Configurer l’app ».',`<ul class="cwsum"><li>Réveil ${hh(d.wakeS)} · coucher ${hh(d.bed)}</li><li>${d.place==='gym'?'En salle':'À la maison'} · ${['débutant','intermédiaire','confirmé'][d.level]}${d.club?' · '+esc(d.club.n||'club'):''}</li><li>${d.sq.length} compétence${d.sq.length>1?'s':''} en quêtes secondaires</li><li>Objectif : ${esc(d.goal||'à définir')}</li></ul><button class="btn" data-cwdone>C’est parti</button>`,1];
+    case 11:return ['C’est prêt','Ton app est réglée pour toi. Tout reste modifiable dans Moi, « Configurer l’app ».',`<ul class="cwsum"><li>${esc((d.me&&d.me.a)||'')} ${esc((d.me&&d.me.n)||'')}</li><li>Réveil ${hh(d.wakeS)} · coucher ${hh(d.bed)}</li><li>${d.place==='gym'?'En salle':'À la maison'} · ${['débutant','intermédiaire','confirmé'][d.level]}${d.club?' · '+esc(d.club.n||'club'):''}</li><li>${d.sq.length} compétence${d.sq.length>1?'s':''} en quêtes secondaires</li><li>Objectif : ${esc(d.goal||'à définir')}</li></ul><button class="btn" data-cwdone>C’est parti</button>`,1];
   }
 }
 function cwRender(){
   if(!CW)return;let w=$('#cfgw');if(!w){w=document.createElement('div');w.id='cfgw';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');document.body.appendChild(w)}
   const [t,sub,body,own]=cwStep(CW.i,CW.d);
-  w.innerHTML=`<div class="cwin"><div class="cwtop">${CW.i>0?`<button class="cwback" data-cwprev aria-label="Retour">${ic('left')}</button>`:'<span></span>'}<div class="cwdots">${Array.from({length:CWN},(_,k)=>`<i${k<=CW.i?' class="on"':''}></i>`).join('')}</div>${S.main.setup?`<button class="cwback" data-cwclose aria-label="Fermer">✕</button>`:'<span></span>'}</div><h2>${esc(t)}</h2>${sub?`<p class="cwsub">${esc(sub)}</p>`:''}<div class="cwbody">${body}</div>${own?'':`<button class="btn" data-cwnext>Suivant</button>`}</div>`;
+  w.innerHTML=`<div class="cwin"><div class="cwtop">${CW.i>0?`<button class="cwback" data-cwprev aria-label="Retour">${ic('left')}</button>`:'<span></span>'}<div class="cwdots">${Array.from({length:CW.mode==='sign'?0:CWN},(_,k)=>`<i${k<=CW.i?' class="on"':''}></i>`).join('')}</div>${S.main.setup&&meOK(S.main.me)?`<button class="cwback" data-cwclose aria-label="Fermer">✕</button>`:'<span></span>'}</div><h2>${esc(t)}</h2>${sub?`<p class="cwsub">${esc(sub)}</p>`:''}<div class="cwbody">${body}</div>${own?'':`<button class="btn" data-cwnext>Suivant</button>`}</div>`;
   w.scrollTop=0;
 }
 function cwSet(path,v){const p=path.split('.');let o=CW.d;for(let i=0;i<p.length-1;i++){if(o[p[i]]==null)o[p[i]]={};o=o[p[i]]}o[p[p.length-1]]=v}
@@ -1283,18 +1300,19 @@ function cwFinish(){
   if(!imp||d.schoolOverride){c.school={};for(let w=1;w<=5;w++)c.school[w]=d.hasSchool&&d.school[w]?d.school[w]:null;c.schoolOverride=!!d.schoolOverride}
   const fx=o=>o&&o.days&&o.days.length&&tm(o.t)>tm(o.f)?{n:String(o.n||'').trim().slice(0,30),days:o.days,f:o.f,t:o.t}:null;
   c.club=fx(d.club);c.extra=fx(d.extra);
-  S.main.cfg=c;S.main.bed=d.bed;S.main.setup=1;
+  S.main.cfg=c;S.main.bed=d.bed;S.main.setup=1;if(meOK(d.me))S.main.me={n:d.me.n.trim(),a:d.me.a||AV[0],at:S.main.me&&S.main.me.at||clampD(today())};
   if(d.place==='gym'){if(!S.main.gymStart)S.main.gymStart=clampD(today())}else delete S.main.gymStart;
   touch('main');resetCaches();cwClose();cur=clampD(today());render();toast('App configurée','Elle est réglée pour toi');
 }
 document.addEventListener('click',e=>{
   if(!CW||!e.target.closest('#cfgw'))return;
   const t=e.target.closest('button');if(!t)return;e.stopPropagation();
-  if(t.hasAttribute('data-cwnext')){CW.i=Math.min(CWN-1,CW.i+1);cwRender();return}
+  if(t.hasAttribute('data-cwnext')){if(CW.i===0&&!meOK(CW.d.me)){const er=$('#cwerr');if(er)er.textContent='Choisis un pseudo de 2 à 20 caractères (lettres, chiffres, espace, point, tiret).';return}CW.i=Math.min(CWN-1,CW.i+1);cwRender();return}
+  if(t.hasAttribute('data-cwsign')){if(!meOK(CW.d.me)){const er=$('#cwerr');if(er)er.textContent='Choisis un pseudo de 2 à 20 caractères (lettres, chiffres, espace, point, tiret).';return}S.main.me={n:CW.d.me.n.trim(),a:CW.d.me.a||AV[0],at:(S.main.me&&S.main.me.at)||clampD(today())};touch('main');cwClose();render(true);toast('Profil enregistré','Bienvenue '+S.main.me.n);return}
   if(t.hasAttribute('data-cwprev')){CW.i=Math.max(0,CW.i-1);cwRender();return}
   if(t.hasAttribute('data-cwclose')){cwClose();return}
   if(t.hasAttribute('data-cwdone')){cwFinish();return}
-  if(t.hasAttribute('data-cwimport')){cwClose();S.main.setup=1;touch('main');openImport();return}
+  if(t.hasAttribute('data-cwimport')){cwClose();openImport();return}
   if(t.dataset.cwset){const k=t.dataset.cwset,v=t.dataset.v,cur_=k.split('.')[0];
     if(k.endsWith('.on')){cwSet(cur_,v==='1'?(CW.d[cur_]||{n:cur_==='club'?'Foot':'',days:[],f:'18:00',t:'19:30'}):null)}
     else if(['sprint','box','trading','games','hasSchool'].includes(k))cwSet(k,v==='1');
@@ -1925,6 +1943,7 @@ function viewMoi(){
   h+=`<div class="card"><h3>Badges</h3><div class="bdg">${B.map(([n,i,ok])=>`<div class="bd${ok?' on':''}">${ic(i)}${esc(n)}</div>`).join('')}</div></div>`;
   h+=`<div class="card wall"><h3>Mur de motivation</h3>${QUOTES.map(q=>`<p>${esc(q)}</p>`).join('')}</div>`;
   {const bd=bedOf();h+=`<div class="card"><h3>Heure du coucher</h3><div class="segs">${BEDS.map(b=>`<button class="seg${b===bd?' on':''}" data-bed="${b}" aria-pressed="${b===bd}">${hh(b)}</button>`).join('')}</div><p class="note">Réveil ${hh(CFG.wake.school||'06:30')} · coucher ${hh(bd)} · ${sleepLen(bd)} de sommeil. Ta vidéo sommeil dit 9 à 10 h pour un ado. Écrans off, douche et lecture se calent 1 h avant.</p></div>`}
+  if(WEBV&&S.main.me)h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span class="meav">${esc(S.main.me.a||'')}</span><span style="flex:1"><h3>${esc(S.main.me.n)}</h3><span class="tag">Ton profil</span></span><button class="btn ghost" data-meedit>Modifier</button></div></div>`;
   if(WEBV)h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Configurer l’app</h3><span class="tag">Rythme, cours, sport, activités, quêtes</span></span><button class="btn" data-cwopen>Ouvrir</button></div></div>`;
   h+=`<div class="card"><h3>Tes données</h3><p class="note" style="margin-top:4px">${WEBV?'Pour récupérer ta progression et ton emploi du temps depuis la version Claude : là-bas, Moi, Exporter, puis ici, Importer.':'La version web de ton app ajoute le GPS, la carte et les captures de spots. Pour y retrouver tout ce que tu as fait ici : Exporter, puis Importer là-bas.'}</p><div class="row2"><button class="btn" data-export>Exporter</button><button class="btn ghost" data-import>Importer</button></div></div>`;
   h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Barre de navigation</h3><span class="tag">Où tu la vois le mieux</span></span><button class="btn ghost" data-navpos>${navTop()?'En haut':'En bas'}</button></div></div>`;
@@ -2035,6 +2054,25 @@ function spotCapture(id){
   else{S.main.spots[s.id]={k:s.k,n:s.n||SPT[s.k].n,la:+s.la.toFixed(5),lo:+s.lo.toFixed(5),d:today(),last:today(),v:1};placeOf(s.id)}
   touch('main');haptic(BIG);confetti(prev?30:70);toast(prev?'Quête du spot faite':'Spot capturé !',`+${compute().xp-before} XP · ${(prev||S.main.spots[s.id]).n}`);render(true);
 }
+
+/* ============ installation sur l'écran d'accueil (version web) ============ */
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isAndroid=/Android/i.test(navigator.userAgent),inAppBrowser=/Instagram|FBAN|FBAV|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|Line\//i.test(navigator.userAgent);
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;const b=document.querySelector('#instw [data-inst]');if(b)b.hidden=false});
+addEventListener('appinstalled',()=>{ls.set('asc27inst','done');const w=$('#instw');if(w)w.remove()});
+const needInstall=()=>WEBV&&(isIOS||isAndroid)&&!isStandalone()&&!ls.get('asc27inst');
+const SHAREI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const PLUSI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+function showInstall(){
+  let st;
+  if(inAppBrowser)st=[['…','Touche les 3 points en haut à droite.'],['↗','Choisis « Ouvrir dans le navigateur » (Safari ou Chrome).'],['✓','Une fois dans le navigateur, suis les étapes qui s’afficheront.']];
+  else if(isIOS)st=[[SHAREI,'Touche le bouton <b>Partager</b> de Safari (en bas de l’écran, ou dans le menu ⋯).'],[PLUSI,'Fais défiler et touche <b>Sur l’écran d’accueil</b>.'],['✓','Touche <b>Ajouter</b>, en haut à droite.'],['🏔️','Ouvre <b>Ascension</b> depuis ton écran d’accueil : c’est là que ton app vit.']];
+  else st=[['⋮','Touche le menu <b>⋮</b> de Chrome, en haut à droite.'],[PLUSI,'Touche <b>Installer l’application</b> (ou « Ajouter à l’écran d’accueil »).'],['🏔️','Ouvre <b>Ascension</b> depuis ton écran d’accueil.']];
+  const w=document.createElement('div');w.id='instw';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  w.innerHTML=`<div class="cwin"><div class="insthero"><img src="icon-192.png" alt="" width="84" height="84"><h2>Installe Ascension</h2><p class="cwsub">Mets l’app sur ton écran d’accueil : elle s’ouvre en plein écran, comme une vraie app, et marche même sans réseau.</p></div><button class="btn" data-inst ${installEvt?'':'hidden'}>Installer l’app</button><ol class="inst">${st.map(([i,t])=>`<li><span class="ii">${i}</span><span>${t}</span></li>`).join('')}</ol><p class="note">${isIOS?'Avec un iPhone, ouvre bien ce lien dans Safari.':''} Tes données restent sur ton téléphone.</p><button class="btn ghost" data-instskip>Continuer dans le navigateur</button></div>`;
+  document.body.appendChild(w);
+}
 /* ============ tes données : export et import (pour passer d’une version à l’autre) ============ */
 function exportText(){return JSON.stringify({app:'ascension-2027',v:1,at:new Date().toISOString(),main:{...S.main,profile:S.main.profile||PROFILE0},months:S.months})}
 function modalBox(inner){const m=$('#modal');m.innerHTML=`<div class="box dbox">${inner}<button class="btn ghost" id="mclose">Fermer</button></div>`;m.hidden=false}
@@ -2045,7 +2083,7 @@ function doImport(txt){
   if(!o||o.app!=='ascension-2027'||!o.main||typeof o.main!=='object'||typeof o.months!=='object')return 'Ce n’est pas un export de ton app.';
   S.main=Object.assign(blank().main,o.main);S.months=o.months||{};
   touch('main');for(const k in S.months)touch(k);
-  resetCaches();cur=today()<START?START:today()>END?END:today();open=null;$('#modal').hidden=true;render();toast('Données importées','Tout est à jour sur cet appareil');return '';
+  resetCaches();cur=today()<START?START:today()>END?END:today();open=null;$('#modal').hidden=true;render();toast('Données importées','Tout est à jour sur cet appareil');gate();return '';
 }
 
 function render(keepScroll){
@@ -2150,10 +2188,13 @@ document.addEventListener('click',e=>{
   if(e.target.id==='hsi')return;
   const hs=e.target.closest&&e.target.closest('.hsw');if(hs){const host=hs.parentElement;tapHap=performance.now();setTimeout(()=>{if(host&&host.isConnected&&!host.disabled)host.click()},0);return}
   const tb=e.target.closest('#tabs button');if(tb){tab=tb.dataset.t;ls.set('asc27tab',tab);open=null;render();SCR().scrollTop=0;return}
-  if(e.target.closest('#mclose')||e.target.id==='modal'){$('#modal').hidden=true;return}
+  if(e.target.closest('[data-inst]')){if(installEvt){installEvt.prompt();installEvt.userChoice.then(r=>{if(r&&r.outcome==='accepted'){ls.set('asc27inst','done');const w=$('#instw');if(w)w.remove()}}).catch(()=>{});installEvt=null}return}
+  if(e.target.closest('[data-instskip]')){ls.set('asc27inst','skip');const w=$('#instw');if(w)w.remove();gate();return}
+  if(e.target.closest('#mclose')||e.target.id==='modal'){$('#modal').hidden=true;if(WEBV&&!CW)gate();return}
   if(e.target.closest('[data-geo]')){geoStart();render(true);return}
   const cp=e.target.closest('[data-cap]');if(cp){spotCapture(cp.dataset.cap);return}
   if(e.target.closest('[data-cwopen]')){cwOpen();return}
+  if(e.target.closest('[data-meedit]')){cwOpen('sign');return}
   if(e.target.closest('[data-export]')){openExport();return}
   if(e.target.closest('[data-import]')){openImport();return}
   if(e.target.closest('[data-copyexp]')){const ta=$('#exptxt'),t=ta.value;const ok=()=>toast('Copié','Colle-le dans l’autre version : Moi, Importer');try{navigator.clipboard.writeText(t).then(ok).catch(()=>{ta.focus();ta.select()})}catch(err){ta.focus();ta.select()}return}
@@ -2223,7 +2264,7 @@ document.addEventListener('submit',e=>{
 });
 let lastT=today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(t!==lastT){if(cur===lastT&&t>=START&&t<=END)cur=t;lastT=t;render(true)}});
 render();
-if(WEBV&&!S.main.setup&&!S.main.profile&&!Object.keys(S.months).length&&!(S.main.mods||[]).length)cwOpen();
+if(WEBV){if(needInstall())showInstall();else gate()}
 }
 </script>
 
