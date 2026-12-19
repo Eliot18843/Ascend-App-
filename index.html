@@ -206,7 +206,7 @@ details.kn li{padding:3px 0;font-size:15px}
 .filebtn{position:relative;overflow:hidden;display:block;text-align:center;box-sizing:border-box}
 .filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .dbox .err{color:#ffb4a8;min-height:1em;margin:6px 0 0}
-#instw{position:fixed;inset:0;z-index:31;background:var(--bg);overflow-y:auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#instw{position:fixed;inset:0;z-index:31;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .insthero{text-align:center;padding-top:18px}
 .insthero img{border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .insthero h2{margin:14px 0 6px}
@@ -220,7 +220,7 @@ details.kn li{padding:3px 0;font-size:15px}
 .cwav button[aria-pressed=true]{border-color:var(--pine);background:var(--pine)}
 .cwerr{color:var(--rose)!important;min-height:1em;margin:0;font-size:14px}
 .meav{font-size:30px;width:52px;height:52px;border-radius:16px;background:var(--surf2);display:grid;place-items:center;flex:none;margin-right:10px}
-#cfgw{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#cfgw{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .cwin{max-width:520px;margin:0 auto;padding:14px 20px 40px}
 .cwtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .cwback{width:40px;height:40px;border:0;border-radius:12px;background:var(--surf);color:var(--ink);display:grid;place-items:center;font-size:18px}
@@ -335,7 +335,7 @@ details.ls li p{margin:0}
 .donelist .row{opacity:.8}
 .linkbtn{border:0;background:none;padding:0;min-height:44px;color:var(--mute);font-size:14px;font-weight:600;text-align:left}
 #toast{display:flex;align-items:center;gap:12px;width:min(92vw,520px)}
-#toast .tx{flex:1}
+#toast .tx{flex:1;pointer-events:none}
 #toast button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;flex:none}
 .hap{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .hw .mi span:first-child{flex:none}
@@ -469,8 +469,11 @@ details.pdet .pblk{margin:6px 0 12px}
 /* ============ utilitaires ============ */
 const $=s=>document.querySelector(s);
 const SCR=()=>document.getElementById('scroll');
+/* fenêtres plein écran qui défilent elles-mêmes (questionnaire, ton IA, installation) */
+const OVS='#cfgw,#instw';
+const ovOf=t=>t&&t.closest?t.closest(OVS):null;
 /* iPhone : rien ne rebondit hors du contenu (barre, page autour de l’app) */
-document.addEventListener('touchmove',e=>{const sc=SCR(),inSc=sc&&e.target.closest&&e.target.closest('#scroll');if(e.target.closest&&e.target.closest('#modal'))return;if(!inSc||sc.scrollHeight<=sc.clientHeight)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{const sc=SCR(),inSc=sc&&e.target.closest&&e.target.closest('#scroll');if(e.target.closest&&e.target.closest('#modal'))return;{const ov=ovOf(e.target);if(ov){if(ov.scrollHeight<=ov.clientHeight)e.preventDefault();return}}if(!inSc||sc.scrollHeight<=sc.clientHeight)e.preventDefault()},{passive:false});
 /* la barre du bas reste visible : si l'écran coupe le bas de l'app (écran d'accueil iPhone), l'app se raccourcit d'autant */
 (function(){
   if(!('IntersectionObserver' in window))return;
@@ -490,8 +493,8 @@ document.addEventListener('touchmove',e=>{const sc=SCR(),inSc=sc&&e.target.close
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){watch();setTimeout(watch,400)}});
   document.addEventListener('focusout',()=>setTimeout(()=>{if(typing())return;try{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}watch()},150));
 })();
-document.addEventListener('touchstart',e=>{const sc=SCR();if(!sc||!e.target.closest||!e.target.closest('#scroll'))return;const m=sc.scrollHeight-sc.clientHeight;if(m<=0)return;if(sc.scrollTop<=0)sc.scrollTop=1;else if(sc.scrollTop>=m)sc.scrollTop=m-1},{passive:true});
-const APP_V='24 · 19 déc.';
+document.addEventListener('touchstart',e=>{const sc=ovOf(e.target)||SCR();if(!sc||!e.target.closest||!(sc.contains(e.target)))return;const m=sc.scrollHeight-sc.clientHeight;if(m<=0)return;if(sc.scrollTop<=0)sc.scrollTop=1;else if(sc.scrollTop>=m)sc.scrollTop=m-1},{passive:true});
+const APP_V='25 · 20 déc.';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -2253,6 +2256,7 @@ function spotCapture(id){
 
 /* ============ installation sur l'écran d'accueil (version web) ============ */
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const iosOther=/CriOS|FxiOS|OPT\/|OPiOS|EdgiOS|YaBrowser|DuckDuckGo|GSA\//i.test(navigator.userAgent);
 const isAndroid=/Android/i.test(navigator.userAgent),inAppBrowser=/Instagram|FBAN|FBAV|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|Line\//i.test(navigator.userAgent);
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;const b=document.querySelector('#instw [data-inst]');if(b)b.hidden=false});
@@ -2263,10 +2267,11 @@ const PLUSI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function showInstall(){
   let st;
   if(inAppBrowser)st=[['…','Touche les 3 points en haut à droite.'],['↗','Choisis « Ouvrir dans le navigateur » (Safari ou Chrome).'],['✓','Une fois dans le navigateur, suis les étapes qui s’afficheront.']];
+  else if(isIOS&&iosOther)st=[['🔗','Touche <b>Copier le lien</b> ci-dessous.'],['🧭','Ouvre <b>Safari</b> et colle le lien dans la barre d’adresse.'],[SHAREI,'Dans Safari : <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.'],['🏔️','Ouvre <b>Ascension</b> depuis ton écran d’accueil.']];
   else if(isIOS)st=[[SHAREI,'Touche le bouton <b>Partager</b> de Safari (en bas de l’écran, ou dans le menu ⋯).'],[PLUSI,'Fais défiler et touche <b>Sur l’écran d’accueil</b>.'],['✓','Touche <b>Ajouter</b>, en haut à droite.'],['🏔️','Ouvre <b>Ascension</b> depuis ton écran d’accueil : c’est là que ton app vit.']];
   else st=[['⋮','Touche le menu <b>⋮</b> de Chrome, en haut à droite.'],[PLUSI,'Touche <b>Installer l’application</b> (ou « Ajouter à l’écran d’accueil »).'],['🏔️','Ouvre <b>Ascension</b> depuis ton écran d’accueil.']];
   const w=document.createElement('div');w.id='instw';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
-  w.innerHTML=`<div class="cwin"><div class="insthero"><img src="icon-192.png" alt="" width="84" height="84"><h2>Installe Ascension</h2><p class="cwsub">Mets l’app sur ton écran d’accueil : elle s’ouvre en plein écran, comme une vraie app, et marche même sans réseau.</p></div><button class="btn" data-inst ${installEvt?'':'hidden'}>Installer l’app</button><ol class="inst">${st.map(([i,t])=>`<li><span class="ii">${i}</span><span>${t}</span></li>`).join('')}</ol><p class="note">${isIOS?'Avec un iPhone, ouvre bien ce lien dans Safari.':''} Tes données restent sur ton téléphone.</p><button class="btn ghost" data-instskip>Continuer dans le navigateur</button></div>`;
+  w.innerHTML=`<div class="cwin"><div class="insthero"><img src="icon-192.png" alt="" width="84" height="84"><h2>Installe Ascension</h2><p class="cwsub">Mets l’app sur ton écran d’accueil : elle s’ouvre en plein écran, comme une vraie app, et marche même sans réseau.</p></div><button class="btn" data-inst ${installEvt?'':'hidden'}>Installer l’app</button><ol class="inst">${st.map(([i,t])=>`<li><span class="ii">${i}</span><span>${t}</span></li>`).join('')}</ol>${isIOS&&iosOther?'<button class="btn" data-instcopy>Copier le lien</button>':''}<p class="note">${isIOS?'Sur iPhone, l’installation se fait depuis Safari.':''} Tes données restent sur ton téléphone.</p><button class="btn ghost" data-instskip>Continuer dans le navigateur</button></div>`;
   document.body.appendChild(w);
 }
 /* ============ ton IA (version web) : ChatGPT, Gemini ou Claude construit l’app, puis la personne colle le code ============ */
@@ -2626,6 +2631,7 @@ document.addEventListener('click',e=>{
   const hs=e.target.closest&&e.target.closest('.hsw');if(hs){const host=hs.parentElement;tapHap=performance.now();setTimeout(()=>{if(host&&host.isConnected&&!host.disabled)host.click()},0);return}
   const tb=e.target.closest('#tabs button');if(tb){tab=tb.dataset.t;ls.set('asc27tab',tab);open=null;render();SCR().scrollTop=0;return}
   if(e.target.closest('[data-inst]')){if(installEvt){installEvt.prompt();installEvt.userChoice.then(r=>{if(r&&r.outcome==='accepted'){ls.set('asc27inst','done');const w=$('#instw');if(w)w.remove()}}).catch(()=>{});installEvt=null}return}
+  {const cb=e.target.closest('[data-instcopy]');if(cb){const u=location.href.split('#')[0],ok=()=>{cb.textContent='Lien copié ✓'};try{navigator.clipboard.writeText(u).then(ok,()=>{prompt('Copie ce lien :',u)})}catch(x){prompt('Copie ce lien :',u)}return}}
   if(e.target.closest('[data-instskip]')){ls.set('asc27inst','skip');const w=$('#instw');if(w)w.remove();gate();return}
   if(e.target.closest('#mclose')||e.target.id==='modal'){$('#modal').hidden=true;if(WEBV&&!CW)gate();return}
   if(e.target.closest('[data-geo]')){geoStart();render(true);return}
