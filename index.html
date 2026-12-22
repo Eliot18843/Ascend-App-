@@ -73,6 +73,12 @@ h2{font-size:30px}h3{font-size:22px}
 .plaisir .ico{background:light-dark(#fff3d6,#3a2c0c);color:var(--gold)}
 .plaisir .rt b::after{content:" · plaisir";font-size:12px;color:var(--gold);font-weight:700}
 .locked .chk{border-style:dashed}
+.nope{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--mute);flex:none;display:grid;place-items:center;padding:0;font:700 14px/1 var(--f2);position:relative}
+.nope[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
+.nope:disabled{opacity:.4}
+.defi .nope,.sqc .nope{margin-right:8px;align-self:center}
+.row.failed .rt b{text-decoration:line-through;opacity:.75}
+.xp.neg{color:var(--rose)}
 .sep{padding:10px 0;font-size:13px;font-weight:700;color:var(--mute);display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
 .prog{height:12px;border-radius:8px;background:var(--surf2);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--pine);border-radius:8px}
@@ -494,7 +500,7 @@ document.addEventListener('touchmove',e=>{const sc=SCR(),inSc=sc&&e.target.close
   document.addEventListener('focusout',()=>setTimeout(()=>{if(typing())return;try{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}catch(e){}watch()},150));
 })();
 document.addEventListener('touchstart',e=>{const sc=ovOf(e.target)||SCR();if(!sc||!e.target.closest||!(sc.contains(e.target)))return;const m=sc.scrollHeight-sc.clientHeight;if(m<=0)return;if(sc.scrollTop<=0)sc.scrollTop=1;else if(sc.scrollTop>=m)sc.scrollTop=m-1},{passive:true});
-const APP_V='25 · 20 déc.';
+const APP_V='26 · 22 déc.';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -1603,6 +1609,7 @@ const need=L=>200+40*(L-1);
 const xpAt=L=>{let t=0;for(let i=1;i<L;i++)t+=need(i);return t};
 const SUMMIT=xpAt(42);
 function levelOf(xp){let L=1,acc=0;while(xp>=acc+need(L)){acc+=need(L);L++}return {L,into:xp-acc,need:need(L),title:[...LV].reverse().find(v=>L>=v[0])[1]}}
+const penOf=id=>id==='defi'?30:id==='sq'?15:(T[id]&&!T[id].p?T[id].x||0:0);
 function dayStat(s){
   const L=plan(s),D=doneOf(s);let core=0,cd=0,xp=0;
   for(const r of L){const t=T[r.id];if(!t.x)continue;if(!t.p)core+=t.x;if(D.has(r.id)){xp+=t.x;if(!t.p)cd+=t.x}}
@@ -1610,7 +1617,8 @@ function dayStat(s){
   if(D.has('sq'))xp+=15;
   for(const id of D)if(LM[id])xp+=LM[id].x;
   const perfect=core>0&&cd===core;if(perfect)xp+=50;
-  return {xp,pct:core?cd/core:0,perfect,any:D.size>0};
+  let miss=0;for(const id of D)if(id[0]==='!'){miss++;xp-=penOf(id.slice(1))}
+  return {xp,pct:core?cd/core:0,perfect,any:D.size>miss,miss};
 }
 function compute(){
   let xp=0,perfect=0,validated=0;const val={};
@@ -1622,6 +1630,7 @@ function compute(){
   {let run=0,miss=0;for(let s=START;s<=t&&s<=END;s=addDays(s,1)){if(val[s]){run++;miss=0}else if(s!==t){miss++;if(miss>=2)run=0}best=Math.max(best,run)}}
   {let d=val[t]?t:addDays(t,-1),miss=0;for(;d>=START;d=addDays(d,-1)){if(val[d]){streak++;miss=0}else{miss++;if(miss>=2)break}}const y1=addDays(t,-1),y2=addDays(t,-2);shield=!val[t]&&!val[y1]&&!!val[y2]&&y1>=START}
   for(const id in S.main.spots||{}){const c=S.main.spots[id];xp+=((SPT[c.k]||{}).x||25)+10*Math.max(0,(c.v||1)-1)}
+  if(xp<0)xp=0;
   return {xp,perfect,validated,streak,best,shield,val};
 }
 function countIds(m,ids){let n=0;const pre=m===0?'2026-12':`2027-${pad(m)}`;const mo=S.months['m'+pre]?.d||{};for(const s in mo){if(s<START)continue;const D=new Set(mo[s]);if(ids.some(i=>D.has(i)))n++}return n}
@@ -1672,6 +1681,7 @@ function schoolRow(r){
   const o=open==='school',cl=r.cls||[],n=cl.filter(c=>c.mod).length;
   return `<div class="sep schl" data-open="school" role="button" tabindex="0" aria-expanded="${o}"><span class="time">${r.t}</span>${ic('school')}<span class="sx">Lycée · ${esc(r.n||'')}${n?` <span class="ctag">${n} changement${n>1?'s':''}</span>`:''}</span>${ic(o?'up':'down')}</div>${o?`<div class="clist">${cl.map(clsRow).join('')}<button class="linkbtn" data-goto="agenda">Ouvrir l’agenda · signaler un changement</button></div>`:''}`;
 }
+const nopeBtn=(id,label,on,edit)=>`<button class="nope" data-nope="${id}" aria-pressed="${on}" aria-label="${on?'Annuler « pas fait » : ':'Pas fait : '}${esc(label)}" ${edit?'':'disabled'}>✕</button>`;
 function rowHTML(s,r,D,key,edit){
   if(r.id==='school')return schoolRow(r);
   const t=T[r.id];
@@ -1682,21 +1692,21 @@ function rowHTML(s,r,D,key,edit){
   if(r.id==='sleep')title=`Lumières éteintes · ${hh(bedOf())}`;
   if(r.id==='hard'){const x=hardOf(s);title=`Difficile · ${x.d}`;sub=(sub?sub+' · ':'')+x.txt;more=`<p>1 h, téléphone dans une autre pièce · ça débloque tes plaisirs</p>`;wide=lessonHTML(x);v=x.v;if(x.les)hint='La leçon'}
   if(r.id==='tlesson'){const w=tlWeek(s),p=partOf(s),L=TL[w];title=`Trading · ${L.t}`;sub=`Partie ${p+1}/7 · ${PARTS[p]}`;more=partHTML(L,p)+`<p class="tag" style="margin-top:6px">Simulation uniquement · la leçon complète est dans l’onglet Trading</p>`}
-  const done=D.has(r.id),locked=t.p&&key&&!D.has(key)&&!done;
+  const done=D.has(r.id),locked=t.p&&key&&!D.has(key)&&!done,failed=!done&&D.has('!'+r.id),canNope=t.x>0&&!t.p&&!locked&&!done;
   const isOpen=open===r.id;
-  return `<div class="row${done?' done':''}${t.p?' plaisir':''}${locked?' locked':''}${isOpen&&wide?' wx':''}">
+  return `<div class="row${done?' done':''}${failed?' failed':''}${t.p?' plaisir':''}${locked?' locked':''}${isOpen&&wide?' wx':''}">
    <span class="time">${r.t}</span>
    <span class="ico" style="--c:var(${t.c||'--gold'})">${ic(locked?'lock':t.ic)}</span>
    <div class="rt" data-open="${r.id}" role="button" tabindex="0" aria-expanded="${isOpen}"><b>${esc(title)}</b>${locked?`<span>Débloqué après : ${esc(T[key].t)}</span>`:sub?`<span class="sub">${esc(sub)}</span>`:''}${hint&&!locked?`<span class="exmore">${isOpen?'Fermer':hint}${ic(isOpen?'up':'down')}</span>`:''}${isOpen&&(more||v)?`<div class="more">${more}${v?vid(v):''}</div>`:''}</div>
-   <span class="xp">+${t.x}</span>
-   <button class="chk" data-chk="${r.id}" aria-label="${esc(title)}" aria-pressed="${done}" ${edit&&!locked?'':'disabled'}>${ic('check',3)}</button>${isOpen&&wide?`<div class="rowx">${wide}</div>`:''}</div>`;
+   <span class="xp${failed?' neg':''}">${failed?'−':'+'}${t.x}</span>
+   ${canNope?nopeBtn(r.id,title,failed,edit):''}<button class="chk" data-chk="${r.id}" aria-label="${esc(title)}" aria-pressed="${done}" ${edit&&!locked?'':'disabled'}>${ic('check',3)}</button>${isOpen&&wide?`<div class="rowx">${wide}</div>`:''}</div>`;
 }
 function viewJour(){
   const st=compute(),lv=levelOf(st.xp),s=cur,L=plan(s),D=doneOf(s),key=keyOf(L),edit=canEdit(s),ds=dayStat(s),ch=chOf(s),m=midx(s);
   const vac=isVac(s)&&dayKind(s)[0]==='v';
   let h=hero(st,lv)+`<div class="pad">`;
   h+=`<div class="datebar"><button class="nav" data-nav="-1" aria-label="Jour précédent">${ic('left')}</button><h2>${s===today()?'Aujourd’hui':esc(fmtDay(s))}<small>${s===today()?esc(fmtDay(s))+' · ':''}${wkLab(s)}${esc(ch.n)} · ${esc(ch.t)}${vac?' · vacances':''}</small></h2><button class="nav" data-nav="1" aria-label="Jour suivant">${ic('right')}</button></div>`;
-  h+=`<div class="sum"><span class="tag">${edit?'':s>today()?'Aperçu · à venir':'Lecture seule'}</span><b>${ds.xp} XP</b></div><div class="prog r"><i style="width:${Math.round(ds.pct*100)}%"></i></div>`;
+  h+=`<div class="sum"><span class="tag">${edit?'':s>today()?'Aperçu · à venir':'Lecture seule'}</span><b>${ds.xp<0?'−'+(-ds.xp):ds.xp} XP</b></div><div class="prog r"><i style="width:${Math.round(ds.pct*100)}%"></i></div>`;
   {const fo=footOn(s),wd=parse(s).getDay(),cl=fixOf('foot'),cn=(T.foot&&T.foot.t&&T.foot.t!=='Entraînement de foot'?T.foot.t:'Foot');if(fo||(S.main.cfg?cl&&!isVac(s)&&wd>=1&&wd<=5:[2,4,5].includes(wd)&&dayKind(s)[0]==='e'))h+=`<button class="chip footchip" data-foot="${s}" ${s>=addDays(today(),-2)?'':'disabled'}>${ic('ball')}${fo?'Pas de '+esc(cn.toLowerCase())+' ce soir ?':esc(cn)+' ce soir ?'}</button>`}
   {const ev=evOn(s);if(ev.length)h+=`<button class="card golink" data-goto="agenda"><span class="ico" style="--c:var(--rose)">${ic('cal')}</span><span class="rt"><b>${ev.map(e=>esc(e.title)).join(' · ')}</b><span>Changement noté dans l’agenda · ta journée en tient compte</span></span>${ic('right')}</button>`}
   // carte motivation
@@ -1707,15 +1717,15 @@ function viewJour(){
     else if(st.shield)h+=`<div class="card warn"><b>Never miss twice.</b> Hier compte comme un raté. Ta série tient, à condition de valider aujourd’hui.</div>`;
     if(hash(s+'q')%2===0)h+=`<div class="quote"><p>${esc(QUOTES[hash(s)%QUOTES.length])}</p><small>Phrase du jour</small></div>`;
   }
-  const df=defiOf(s),dd=D.has('defi');
-  if(!dd)h+=`<div class="card defi"><div class="t"><span class="k">Défi du jour · +30</span><div class="rt"><b>${esc(df)}</b></div></div><button class="chk" data-chk="defi" aria-label="Défi du jour" aria-pressed="false" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`;
-  const sq=sqOf(s),sqd=D.has('sq');
-  if(sq&&!sqd){const op=open==='sq';h+=`<div class="card sqc"><div class="t"><span class="k">${ic(sq.sk.ic)}Quête secondaire · ${esc(sq.sk.n)} · +15</span><div class="rt" data-open="sq" role="button" tabindex="0" aria-expanded="${op}"><b>${esc(sq.l[0])}</b><span class="sub">${esc(sq.l[4+sq.mi])}</span><span class="exmore">${op?'Fermer':'La leçon'}${ic(op?'up':'down')}</span></div></div><button class="chk" data-chk="sq" aria-label="Quête secondaire" aria-pressed="false" ${edit?'':'disabled'}>${ic('check',3)}</button>${op?`<div class="rowx">${sqLessonHTML(sq)}</div>`:''}</div>`}
-  const todo=L.filter(r=>!T[r.id].x||!D.has(r.id)),fait=L.filter(r=>T[r.id].x&&D.has(r.id)),left=todo.filter(r=>T[r.id].x).length;
+  const df=defiOf(s),dd=D.has('defi'),dfx=!dd&&D.has('!defi');
+  if(!dd&&!dfx)h+=`<div class="card defi"><div class="t"><span class="k">Défi du jour · +30</span><div class="rt"><b>${esc(df)}</b></div></div>${nopeBtn('defi','Défi du jour',false,edit)}<button class="chk" data-chk="defi" aria-label="Défi du jour" aria-pressed="false" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`;
+  const sq=sqOf(s),sqd=D.has('sq'),sqx=!sqd&&D.has('!sq');
+  if(sq&&!sqd&&!sqx){const op=open==='sq';h+=`<div class="card sqc"><div class="t"><span class="k">${ic(sq.sk.ic)}Quête secondaire · ${esc(sq.sk.n)} · +15</span><div class="rt" data-open="sq" role="button" tabindex="0" aria-expanded="${op}"><b>${esc(sq.l[0])}</b><span class="sub">${esc(sq.l[4+sq.mi])}</span><span class="exmore">${op?'Fermer':'La leçon'}${ic(op?'up':'down')}</span></div></div>${nopeBtn('sq','Quête secondaire',false,edit)}<button class="chk" data-chk="sq" aria-label="Quête secondaire" aria-pressed="false" ${edit?'':'disabled'}>${ic('check',3)}</button>${op?`<div class="rowx">${sqLessonHTML(sq)}</div>`:''}</div>`}
+  const todo=L.filter(r=>!T[r.id].x||(!D.has(r.id)&&!D.has('!'+r.id))),fait=L.filter(r=>T[r.id].x&&D.has(r.id)),rate=L.filter(r=>T[r.id].x&&!D.has(r.id)&&D.has('!'+r.id)),left=todo.filter(r=>T[r.id].x).length;
   if(left)h+=`<div class="list">${todo.map(r=>rowHTML(s,r,D,key,edit)).join('')}</div>`;
   else h+=`<div class="quote"><p>${esc(QUOTES[hash(s+'fin')%QUOTES.length])}</p><small>Journée bouclée · tout est coché</small></div>`;
-  const nd=fait.length+(dd?1:0)+(sqd?1:0);
-  if(nd)h+=doneHead(nd)+(doneOpen?`<div class="list donelist">${dd?`<div class="row done"><span class="time"></span><span class="ico" style="--c:var(--rose)">${ic('target')}</span><div class="rt"><b>Défi · ${esc(df)}</b></div><span class="xp">+30</span><button class="chk" data-chk="defi" aria-label="Défi du jour" aria-pressed="true" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`:''}${sqd&&sq?`<div class="row done"><span class="time"></span><span class="ico" style="--c:var(--pine)">${ic(sq.sk.ic)}</span><div class="rt"><b>Quête · ${esc(sq.l[0])}</b></div><span class="xp">+15</span><button class="chk" data-chk="sq" aria-label="Quête secondaire" aria-pressed="true" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`:''}${fait.map(r=>rowHTML(s,r,D,key,edit)).join('')}</div>`:'');
+  const nd=fait.length+(dd?1:0)+(sqd?1:0),nf=rate.length+(dfx?1:0)+(sqx&&sq?1:0);
+  if(nd||nf)h+=doneHead(nd,nf)+(doneOpen?`<div class="list donelist">${dd?`<div class="row done"><span class="time"></span><span class="ico" style="--c:var(--rose)">${ic('target')}</span><div class="rt"><b>Défi · ${esc(df)}</b></div><span class="xp">+30</span><button class="chk" data-chk="defi" aria-label="Défi du jour" aria-pressed="true" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`:''}${sqd&&sq?`<div class="row done"><span class="time"></span><span class="ico" style="--c:var(--pine)">${ic(sq.sk.ic)}</span><div class="rt"><b>Quête · ${esc(sq.l[0])}</b></div><span class="xp">+15</span><button class="chk" data-chk="sq" aria-label="Quête secondaire" aria-pressed="true" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`:''}${fait.map(r=>rowHTML(s,r,D,key,edit)).join('')}${dfx?`<div class="row failed"><span class="time"></span><span class="ico" style="--c:var(--rose)">${ic('target')}</span><div class="rt"><b>Défi · ${esc(df)}</b></div><span class="xp neg">−30</span>${nopeBtn('defi','Défi du jour',true,edit)}<button class="chk" data-chk="defi" aria-label="Défi du jour" aria-pressed="false" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`:''}${sqx&&sq?`<div class="row failed"><span class="time"></span><span class="ico" style="--c:var(--pine)">${ic(sq.sk.ic)}</span><div class="rt"><b>Quête · ${esc(sq.l[0])}</b></div><span class="xp neg">−15</span>${nopeBtn('sq','Quête secondaire',true,edit)}<button class="chk" data-chk="sq" aria-label="Quête secondaire" aria-pressed="false" ${edit?'':'disabled'}>${ic('check',3)}</button></div>`:''}${rate.map(r=>rowHTML(s,r,D,key,edit)).join('')}</div>`:'');
   const lk=looksPlan(s).filter(x=>x.id),lc=lk.filter(x=>D.has(x.id)).length;
   h+=`<button class="card golink" data-goto="looks"><span class="ico" style="--c:var(--rose)">${ic('smile')}</span><span class="rt"><b>Routine looks · ${lc} / ${lk.length}</b><span>Mewing, posture, peau… · bonus XP</span></span>${ic('right')}</button>`;
   // quête de la semaine
@@ -2147,7 +2157,7 @@ function viewMoi(){
   h+=`<div class="card"><h3>Tes données</h3><p class="note" style="margin-top:4px">${WEBV?'Pour récupérer ta progression et ton emploi du temps depuis la version Claude : là-bas, Moi, Exporter, puis ici, Importer.':'La version web de ton app ajoute le GPS, la carte et les captures de spots. Pour y retrouver tout ce que tu as fait ici : Exporter, puis Importer là-bas.'}</p><div class="row2"><button class="btn" data-export>Exporter</button><button class="btn ghost" data-import>Importer</button></div></div>`;
   h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Barre de navigation</h3><span class="tag">Où tu la vois le mieux</span></span><button class="btn ghost" data-navpos>${navTop()?'En haut':'En bas'}</button></div></div>`;
   h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Vibrations</h3><span class="tag">Quand tu coches une tâche</span></span><button class="btn${vibOn()?'':' ghost'}" data-vib aria-pressed="${vibOn()}">${vibOn()?'Activées':'Coupées'}</button></div></div>`;
-  h+=`<div class="card"><h3>Comment marche le jeu</h3><ul style="margin:6px 0 0;padding-left:18px;font-size:15px"><li>Chaque tâche cochée = XP, une vibration, et elle disparaît. Tu la retrouves dans « Fait », en bas, pour la décocher.</li><li>Journée parfaite = +50.</li><li>Ton heure de coucher se règle plus haut : toute la soirée se décale avec.</li><li>Les jeux vidéo se débloquent après l’activité difficile du jour (1 h, un domaine par jour).</li><li>Le trading, c’est de l’apprentissage : une partie de leçon chaque jour, jamais verrouillée.</li><li>Looks : bonus XP en plus, sans toucher tes 70 %.</li><li>Un jour est validé à 70 %. Never miss twice : un raté passe, deux d’affilée cassent la série.</li><li>Tu peux cocher aujourd’hui et les 2 jours d’avant.</li><li>Chaque mois : 4 quêtes + 1 boss (+200 XP).</li>${AIOFF?'<li>Moi, « Refaire le questionnaire » : des questions simples pour tout régler. « Ton IA » : ChatGPT, Gemini ou Claude change n’importe quoi dans ton app avec un code à coller.</li>':'<li>Onglet IA : écris ce que tu veux changer (une tâche, un horaire, ton réveil, ton sport, les activités, les couleurs…) ou un changement de cours. Tu valides, l’app se met à jour. Chaque changement s’annule avec ✕.</li>'}<li>Semaines A et B automatiques.</li>${AIOFF?'<li>Sport : séances à la maison tant que tu n’as pas appuyé dans Salle (ou choisi « En salle » dans Configurer l’app). Les jours de club : un bouton sur la journée pour l’ajouter ou l’enlever.</li>':'<li>Sport : séances à la maison tant que tu n’as pas dit à l’IA (ou appuyé dans Salle) que tu as commencé la salle. Foot mardi et jeudi : un bouton « Foot ce soir ? » sur la journée pour l’ajouter ou l’enlever.</li>'}</ul></div>`;
+  h+=`<div class="card"><h3>Comment marche le jeu</h3><ul style="margin:6px 0 0;padding-left:18px;font-size:15px"><li>Chaque tâche cochée = XP, une vibration, et elle disparaît. Tu la retrouves dans « Fait », en bas, pour la décocher.</li><li>Pas fait ? Touche ✕ : la tâche part dans « Pas fait » et tu perds ses XP. Touche encore ✕ pour annuler, ou coche-la si tu l’as faite finalement.</li><li>Journée parfaite = +50.</li><li>Ton heure de coucher se règle plus haut : toute la soirée se décale avec.</li><li>Les jeux vidéo se débloquent après l’activité difficile du jour (1 h, un domaine par jour).</li><li>Le trading, c’est de l’apprentissage : une partie de leçon chaque jour, jamais verrouillée.</li><li>Looks : bonus XP en plus, sans toucher tes 70 %.</li><li>Un jour est validé à 70 %. Never miss twice : un raté passe, deux d’affilée cassent la série.</li><li>Tu peux cocher aujourd’hui et les 2 jours d’avant.</li><li>Chaque mois : 4 quêtes + 1 boss (+200 XP).</li>${AIOFF?'<li>Moi, « Refaire le questionnaire » : des questions simples pour tout régler. « Ton IA » : ChatGPT, Gemini ou Claude change n’importe quoi dans ton app avec un code à coller.</li>':'<li>Onglet IA : écris ce que tu veux changer (une tâche, un horaire, ton réveil, ton sport, les activités, les couleurs…) ou un changement de cours. Tu valides, l’app se met à jour. Chaque changement s’annule avec ✕.</li>'}<li>Semaines A et B automatiques.</li>${AIOFF?'<li>Sport : séances à la maison tant que tu n’as pas appuyé dans Salle (ou choisi « En salle » dans Configurer l’app). Les jours de club : un bouton sur la journée pour l’ajouter ou l’enlever.</li>':'<li>Sport : séances à la maison tant que tu n’as pas dit à l’IA (ou appuyé dans Salle) que tu as commencé la salle. Foot mardi et jeudi : un bouton « Foot ce soir ? » sur la journée pour l’ajouter ou l’enlever.</li>'}</ul></div>`;
   return [h+`<p class="sync" id="sync">${syncText()}</p><p class="sync">Version ${APP_V}</p></div>`];
 }
 
@@ -2550,7 +2560,7 @@ let hapEl=null,tapHap=0;
 /* depuis iOS 26.5, la vibration ne part que si le doigt touche vraiment un interrupteur :
    chaque case à cocher porte donc un calque transparent relié à un interrupteur caché (#hsi) */
 function hapInit(){if(hapEl)return;hapEl=document.createElement('label');hapEl.className='hap';hapEl.setAttribute('aria-hidden','true');const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.id='hsi';i.tabIndex=-1;hapEl.appendChild(i);document.body.appendChild(hapEl)}
-function armHap(root){if(!vibOn())return;hapInit();for(const b of root.querySelectorAll('.chk')){if(b.disabled||b.querySelector('.hsw'))continue;const l=document.createElement('label');l.className='hsw';l.htmlFor='hsi';l.setAttribute('aria-hidden','true');b.appendChild(l)}}
+function armHap(root){if(!vibOn())return;hapInit();for(const b of root.querySelectorAll('.chk,.nope')){if(b.disabled||b.querySelector('.hsw'))continue;const l=document.createElement('label');l.className='hsw';l.htmlFor='hsi';l.setAttribute('aria-hidden','true');b.appendChild(l)}}
 function haptic(p){
   if(!vibOn())return;
   try{if(navigator.vibrate&&navigator.vibrate(p))return}catch(e){}
@@ -2559,7 +2569,7 @@ function haptic(p){
 }
 /* la tâche cochée se coche, puis se replie et disparaît */
 let anim=false,doneOpen=false;
-const doneHead=n=>`<button class="donehead" data-donetoggle aria-expanded="${doneOpen}">${ic('check',3)}<span>Fait · ${n}</span>${ic(doneOpen?'up':'down')}</button>`;
+const doneHead=(n,f)=>`<button class="donehead" data-donetoggle aria-expanded="${doneOpen}">${ic('check',3)}<span>${n?'Fait · '+n:''}${n&&f?' · ':''}${f?'Pas fait · '+f:''}</span>${ic(doneOpen?'up':'down')}</button>`;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FXC=['#e8574a','#e0a93b','#3f8fd2','#2f7a5c','#9a5bd0','#ffd0c9'];
 let fxL=null;
@@ -2672,9 +2682,13 @@ document.addEventListener('click',e=>{
     if(fin)D.add(grp);setDone(d,D);
     const fx=outcome(before,d,true);haptic(fin||fx.t?BIG:12);burst(sx,fin?`+${fx.g} XP`:'',fin?26:9);
     anim=true;setTimeout(()=>{anim=false;render(true);growUI(snap);if(fin){if(!fx.t)confetti(60);reward(fx,(grp==='gym'?'Séance':'Sprint')+' terminé'+(grp==='gym'?'e':'')+' !',{k:'d',s:d,id:grp})}},fin?420:260);return}
+  const np=e.target.closest('[data-nope]');if(np&&!np.disabled){if(anim)return;const s=cur,id=np.dataset.nope,f='!'+id;if(!canEdit(s))return;const D=doneOf(s);
+    if(D.has(f)){D.delete(f);setDone(s,D);haptic(8);render(true);return}
+    const pen=penOf(id);D.delete(id);D.add(f);setDone(s,D);haptic(14);burst(np,pen?`−${pen} XP`:'',0);
+    leave(np.closest('.row,.defi,.sqc'),()=>{render(true);toast(pen?`−${pen} XP`:'Pas fait',`Pas fait · ${labelOf(id)}`,{k:'d',s,id:f})});return}
   const ck=e.target.closest('[data-chk]');if(ck&&!ck.disabled){if(anim)return;const s=cur,id=ck.dataset.chk;if(!canEdit(s))return;const before=compute().xp,D=doneOf(s);
     if(D.has(id)){uncheckDay(s,id);haptic(8);render(true);return}
-    const snap=snapUI();D.add(id);setDone(s,D);const fx=outcome(before,s,true);haptic(fx.t?BIG:14);
+    const snap=snapUI();D.delete('!'+id);D.add(id);setDone(s,D);const fx=outcome(before,s,true);haptic(fx.t?BIG:14);
     burst(ck,`+${fx.g} XP`,id==='defi'?22:14);
     leave(ck.closest('.row,.defi,.sqc'),()=>{render(true);growUI(snap);reward(fx,labelOf(id),{k:'d',s,id})});return}
   const q=e.target.closest('[data-q]');if(q){if(anim)return;const id=q.dataset.q,before=compute().xp;
