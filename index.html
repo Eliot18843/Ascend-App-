@@ -456,7 +456,7 @@ details.pdet .pblk{margin:6px 0 12px}
 
 /* ===== questionnaire : style « montagne cinématique » (comme la version perso) ===== */
 #cfgw.cwc{--bg:light-dark(#ffffff,#0b1324);--surf:light-dark(#f1f4f8,#141e32);--surf2:light-dark(#e3e9f1,#1e2b47);--line:light-dark(#d5deea,#2a3a60);--ink:light-dark(#0f1b2d,#eef2fb);--mute:light-dark(#5b6a7f,#9fb0cc);--pine:light-dark(#1f4d3b,#2f7a5c);--gold:light-dark(#b97d08,#f4bb45);--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.35,.5,1);
-  background:var(--s1,#0b1530);color:var(--ink);padding:0;overflow-x:hidden}
+  background:var(--s1,#0b1530);color:var(--ink);padding:0;overflow-x:hidden;bottom:var(--lift,0px)}
 #cwsky{position:fixed;left:0;right:0;top:0;height:calc(37vh + env(safe-area-inset-top,0px));z-index:0;overflow:hidden;pointer-events:none;background:var(--s1,#0b1530)}
 #cwsky svg{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 78%;will-change:transform}
 #cwsky svg{animation:cwpush 1.8s var(--ease) backwards}
@@ -485,12 +485,15 @@ details.pdet .pblk{margin:6px 0 12px}
 #cfgw.cwc .cwtop.stuck .cwback,#cfgw.cwc .cwtop.stuck .cwstep{background:var(--surf);color:var(--ink);border-color:var(--line)}#cfgw.cwc .cwtop.stuck .cwstep b{color:var(--gold)}
 #cfgw.cwc .cwback{width:42px;height:42px;border-radius:14px;background:rgba(8,14,32,.38);color:#fff;border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #cfgw.cwc .cwsp{width:42px}
+#cfgw.cwc .cwtl,#cfgw.cwc .cwtr{display:flex;gap:6px;min-width:96px}#cfgw.cwc .cwtr{justify-content:flex-end}
+#cfgw.cwc .cwnx{height:42px;padding:0 10px 0 14px;border-radius:14px;background:var(--pine);color:#fff;border:1px solid rgba(255,255,255,.22);font:700 14px var(--f2);display:inline-flex;align-items:center;gap:2px;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+#cfgw.cwc .cwnx svg{width:18px;height:18px}
 .cwstep{color:#fff;font:600 14px var(--f2);background:rgba(8,14,32,.38);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:99px;padding:6px 14px;letter-spacing:.02em}
 .cwstep b{font:800 18px/1 var(--f1);color:#f4bb45;margin-right:1px}
 #cfgw.cwc .cwsheet{position:relative;z-index:1;margin-top:calc(31vh + env(safe-area-inset-top,0px));min-height:calc(69vh - env(safe-area-inset-top,0px));background:var(--bg);border-radius:30px 30px 0 0;box-shadow:0 -18px 40px -18px rgba(4,10,28,.6);animation:cwsheet .75s .2s var(--ease) backwards;transition:transform .75s var(--ease)}
 @keyframes cwsheet{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
 #cfgw.cwc .cwsheet::before{content:'';display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:9px auto 0}
-#cfgw.cwc .cwin{max-width:560px;margin:0 auto;padding:6px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#cfgw.cwc .cwin{max-width:560px;margin:0 auto;padding:6px 18px calc(120px + env(safe-area-inset-bottom,0px))}
 #cfgw.cwc h2{font-size:36px;margin:10px 0 6px;letter-spacing:.01em}
 #cfgw.cwc .cwsub{color:var(--mute);margin:0 0 16px;font-size:15px;line-height:1.45}
 #cfgw.cwc .cwbody{gap:12px;margin-bottom:4px}
@@ -1859,7 +1862,9 @@ function cwRender(){
   if(!w.querySelector('.cwsheet')){w.innerHTML=`<div id="cwsky" aria-hidden="true">${qSkySVG()}</div><div class="cwtop"></div><div class="cwsheet"><div class="cwin"></div></div>`;w.classList.add('cwc');w.dataset.i='';qSkyInit(w)}
   const [t,sub,body,own]=cwStep(CW.i,CW.d),N=CW.mode==='sign'?0:CWN;
   const prev=w.dataset.i,same=prev===String(CW.i),dir=prev===''||same?0:(+prev<CW.i?1:-1),sy=w.scrollTop;
-  w.querySelector('.cwtop').innerHTML=`${CW.i>0?`<button class="cwback" data-cwprev aria-label="Retour">${ic('left')}</button>`:'<span class="cwsp"></span>'}${N?`<span class="cwstep" aria-label="Étape ${CW.i+1} sur ${N}"><b>${CW.i+1}</b> / ${N}</span>`:'<span></span>'}${S.main.setup&&meOK(S.main.me)?`<button class="cwback" data-cwclose aria-label="Fermer">✕</button>`:'<span class="cwsp"></span>'}`;
+  /* « Suivant » aussi en haut : toujours à portée de doigt, même si le bas de l'écran est caché (barre de Safari, sélecteur d'heure) */
+  const nx=!own||/data-cwnext/.test(body),lf=`${S.main.setup&&meOK(S.main.me)?`<button class="cwback" data-cwclose aria-label="Fermer">✕</button>`:''}${CW.i>0?`<button class="cwback" data-cwprev aria-label="Retour">${ic('left')}</button>`:''}`;
+  w.querySelector('.cwtop').innerHTML=`<span class="cwtl">${lf||'<span class="cwsp"></span>'}</span>${N?`<span class="cwstep" aria-label="Étape ${CW.i+1} sur ${N}"><b>${CW.i+1}</b> / ${N}</span>`:'<span></span>'}<span class="cwtr">${nx?`<button class="cwnx" data-cwnext>Suivant ${ic('right')}</button>`:'<span class="cwsp"></span>'}</span>`;
   const inn=w.querySelector('.cwin');
   inn.innerHTML=`<h2>${esc(t)}</h2>${sub?`<p class="cwsub">${esc(sub)}</p>`:''}<div class="cwbody">${body}</div>${own?'':`<div class="cwcta"><button class="btn" data-cwnext>Suivant</button></div>`}`;
   cwCards(inn.querySelector('.cwbody'));
