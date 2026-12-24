@@ -543,6 +543,20 @@ details.pdet .pblk{margin:6px 0 12px}
 @keyframes cwpop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 @media (min-width:700px){#cwsky{height:100vh}#cfgw.cwc .cwsheet{max-width:600px;margin:22vh auto 6vh;border-radius:30px;min-height:0}#cfgw.cwc .cwcta{border-radius:0 0 30px 30px}}
 @media (prefers-reduced-motion:reduce){#cwsky svg,#cfgw.cwc .cwsheet,.cwin.enter .cwcard,.cwin.enter .cwsr,#cwsky .sk-stars circle,#cwsky .sk-cl,#cwsky .climber .ring,#cwsky .flag .fl{animation:none!important}}
+
+/* ===== robot compagnon ===== */
+#bot{position:fixed;left:0;bottom:0;width:104px;height:128px;z-index:14;pointer-events:none;transition:opacity .35s;will-change:transform}
+body.botpad #app{padding-bottom:140px}
+#bot.off{opacity:0;visibility:hidden}#bot.dim{opacity:.3}#bot.dim .bothit,#bot.dim .botsay{pointer-events:none}
+#bot canvas{position:absolute;left:0;top:0;width:104px;height:128px}
+#bot .botsh{position:absolute;left:24px;right:24px;bottom:6px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),transparent)}
+#bot .bothit{position:absolute;left:28px;width:48px;top:28px;bottom:4px;pointer-events:auto;background:none;border:0;padding:0;border-radius:24px;-webkit-tap-highlight-color:transparent}
+.botsay{position:absolute;bottom:calc(100% - 10px);left:0;width:max-content;max-width:min(250px,calc(100vw - 24px));background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:9px 12px;font:500 14px/1.38 var(--f2);box-shadow:0 14px 30px -14px rgba(0,0,0,.5);pointer-events:auto;transform-origin:var(--tail,50px) 100%;cursor:pointer}
+.botsay::after{content:'';position:absolute;top:100%;left:calc(var(--tail,50px) - 7px);border:7px solid transparent;border-top-color:var(--surf)}
+.botsay.in{animation:botin .45s cubic-bezier(.3,1.35,.5,1)}.botsay.out{animation:botout .2s ease-in forwards}
+@keyframes botin{from{opacity:0;transform:translateY(8px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes botout{to{opacity:0;transform:translateY(6px) scale(.92)}}
+@media (prefers-reduced-motion:reduce){.botsay.in,.botsay.out{animation:none}}
 </style>
 
 <main id="scroll"><div id="app">
@@ -2549,6 +2563,7 @@ function viewMoi(){
   if(WEBV)h+=`<div class="card axcard"><span class="tag">Ton IA</span><h3>Change tout ce que tu veux</h3><p class="note" style="margin-top:4px">Avec ChatGPT, Gemini ou Claude : elle te pose les questions, puis te donne un code à coller ici.</p><div class="row2"><button class="btn" data-axopen="change">Modifier</button><button class="btn ghost" data-axopen="boost">Plus perso</button></div><button class="linkbtn" data-axopen="setup">Tout refaire de zéro avec ton IA</button></div>`+modsCard()+`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Refaire le questionnaire</h3><span class="tag">Questions simples, 2 minutes</span></span><button class="btn ghost" data-cwopen>Ouvrir</button></div></div>`;
   h+=`<div class="card"><h3>Tes données</h3><p class="note" style="margin-top:4px">${WEBV?'Pour récupérer ta progression et ton emploi du temps depuis la version Claude : là-bas, Moi, Exporter, puis ici, Importer.':'La version web de ton app ajoute le GPS, la carte et les captures de spots. Pour y retrouver tout ce que tu as fait ici : Exporter, puis Importer là-bas.'}</p><div class="row2"><button class="btn" data-export>Exporter</button><button class="btn ghost" data-import>Importer</button></div>${(()=>{const bt=+ls.get('asc27bakt')||0;return bt&&ls.get('asc27bak')?`<p class="note">Copie de secours automatique du ${new Date(bt).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}. <button class="lnk" data-restorebak>Revenir à cette copie</button></p>`:''})()}<p class="note">${syncState==='local'||syncState==='fail'?'Tes données restent sur cet appareil : rien n’est envoyé en ligne, sauf ta position quand tu utilises Exploration (pour trouver les spots autour).':'Tes données sont gardées sur cet appareil et dans ton espace Claude.'} Exporte-les de temps en temps pour les garder en sécurité.</p></div>`;
   h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Barre de navigation</h3><span class="tag">Où tu la vois le mieux</span></span><button class="btn ghost" data-navpos>${navTop()?'En haut':'En bas'}</button></div></div>`;
+  h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Robot compagnon</h3><span class="tag">Il se balade et glisse un conseil</span></span><button class="btn${botOn()?'':' ghost'}" data-bot aria-pressed="${botOn()}">${botOn()?'Activé':'Coupé'}</button></div></div>`;
   h+=`<div class="card"><div class="sum" style="margin:0;align-items:center"><span><h3>Vibrations</h3><span class="tag">Quand tu coches une tâche</span></span><button class="btn${vibOn()?'':' ghost'}" data-vib aria-pressed="${vibOn()}">${vibOn()?'Activées':'Coupées'}</button></div></div>`;
   h+=`<div class="card"><h3>Comment marche le jeu</h3><ul style="margin:6px 0 0;padding-left:18px;font-size:15px"><li>Chaque tâche cochée = XP, une vibration, et elle disparaît. Tu la retrouves dans « Fait », en bas, pour la décocher.</li><li>Pas fait ? Touche ✕ : la tâche part dans « Pas fait » et tu perds ses XP. Touche encore ✕ pour annuler, ou coche-la si tu l’as faite finalement.</li><li>Journée parfaite = +50.</li><li>Ton heure de coucher se règle plus haut : toute la soirée se décale avec.</li><li>Les jeux vidéo se débloquent après l’activité difficile du jour (1 h, un domaine par jour).</li><li>Le trading, c’est de l’apprentissage : une partie de leçon chaque jour, jamais verrouillée.</li><li>Looks : bonus XP en plus, sans toucher tes 70 %.</li><li>Un jour est validé à 70 %. Jamais deux ratés de suite : un raté passe, deux d’affilée cassent la série.</li><li>Tu peux cocher aujourd’hui et les 2 jours d’avant.</li><li>Chaque mois : 4 quêtes + 1 boss (+200 XP).</li>${AIOFF?'<li>Moi, « Refaire le questionnaire » : des questions simples pour tout régler. « Ton IA » : ChatGPT, Gemini ou Claude change n’importe quoi dans ton app avec un code à coller.</li>':'<li>Onglet IA : écris ce que tu veux changer (une tâche, un horaire, ton réveil, ton sport, les activités, les couleurs…) ou un changement de cours. Tu valides, l’app se met à jour. Chaque changement s’annule avec ✕.</li>'}<li>Semaines A et B automatiques.</li>${AIOFF?'<li>Sport : séances à la maison tant que tu n’as pas appuyé dans Salle (ou choisi « En salle » dans Configurer l’app). Les jours de club : un bouton sur la journée pour l’ajouter ou l’enlever.</li>':'<li>Sport : séances à la maison tant que tu n’as pas dit à l’IA (ou appuyé dans Salle) que tu as commencé la salle. Foot mardi et jeudi : un bouton « Foot ce soir ? » sur la journée pour l’ajouter ou l’enlever.</li>'}</ul></div>`;
   return [h+`<p class="sync" id="sync">${syncText()}</p><p class="sync">Version ${APP_V}</p></div>`];
@@ -2947,6 +2962,7 @@ function render(keepScroll){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab?'page':'false'));
   if(after)after();
   if(keepScroll)SCR().scrollTop=y;
+  try{botAfter()}catch(e){}
 }
 
 /* ============ retours de jeu ============ */
@@ -3066,6 +3082,7 @@ document.addEventListener('click',e=>{
   const fc=e.target.closest('[data-foot]');if(fc&&!fc.disabled){const d=fc.dataset.foot,on=!footOn(d);S.main.foot??={};S.main.foot[d]=on?1:0;if(fixedOnDefault(d)===on)delete S.main.foot[d];touch('main');resetCaches();haptic(14);render(true);toast(on?'Foot ce soir':'Pas de foot ce soir','Ta soirée se recale.');return}
   const bdb=e.target.closest('[data-bed]');if(bdb){S.main.bed=bdb.dataset.bed;touch('main');resetCaches();haptic(10);render(true);return}
   if(e.target.closest('[data-navpos]')){ls.set('asc27nav',navTop()?'bottom':'top');applyNav();haptic(10);render(true);return}
+  if(e.target.closest('[data-bot]')){ls.set('asc27bot',botOn()?'0':'1');haptic(20);if(botOn())botInit();else botKill();render(true);return}
   if(e.target.closest('[data-vib]')){ls.set('asc27vib',vibOn()?'0':'1');haptic(20);render(true);if(!vibOn())document.querySelectorAll('.hsw').forEach(x=>x.remove());return}
   const am=e.target.closest('[data-agm]');if(am){const [yy,mm]=agMonth.split('-').map(Number),k=ymd(new Date(yy,mm-1+(+am.dataset.agm),1)).slice(0,7);if(k>='2026-12'&&k<='2027-12')agMonth=k;render(true);return}
   const as=e.target.closest('[data-ags]');if(as){agSel=as.dataset.ags;agMonth=agSel.slice(0,7);render(true);return}
@@ -3125,8 +3142,148 @@ document.addEventListener('submit',e=>{
 if(LOADNOTE)setTimeout(()=>toast(LOADNOTE==='bak'?'Sauvegarde récupérée':'Sauvegarde illisible',LOADNOTE==='bak'?'Ta sauvegarde était abîmée : ta copie de secours a pris le relais.':'Elle est gardée de côté. Si tu as un export, importe-le dans Moi.'),900);
 function bakNow(){try{const bt=+ls.get('asc27bakt')||0;if(Date.now()-bt<=20*36e5)return;const raw=ls.get('asc27');if(raw&&okSave(raw)&&ls.set('asc27bak',raw))ls.set('asc27bakt',String(Date.now()))}catch(e){}}
 let lastT=today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;bakNow();const t=today();if(t!==lastT){if(cur===lastT&&t>=START&&t<=END)cur=t;lastT=t;render(true)}});
+/* ============ robot compagnon : il se balade en bas de l'écran et glisse un commentaire de temps en temps ============ */
+const botOn=()=>ls.get('asc27bot')!=='0';
+const BW=104,BH=128,BOT={st:'',said:[],lastSay:0,nextTalk:0,tab:'',xp:null,lv:null,hard:null,perf:null,day:'',taps:[],sayOn:false,sayT:0};
+let BR=null;
+const bRnd=(a,b)=>a+Math.random()*(b-a);
+const bPick=a=>{const f=a.filter(x=>x&&!BOT.said.includes(x[0]||x));const p=f.length?f:a.filter(Boolean);return p[Math.floor(Math.random()*p.length)]};
+function botBoot(){if(!botOn()||BOT.st)return;const go=()=>botInit();if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200)}
+async function botInit(){
+  if(BOT.st||!botOn())return;BOT.st='load';
+  try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl'))){BOT.st='no';return}}catch(e){BOT.st='no';return}
+  try{
+    const [T3,{GLTFLoader}]=await Promise.all([import('./lib/three.module.min.js'),import('./lib/loaders/GLTFLoader.js')]);
+    const g=await new GLTFLoader().loadAsync('robot.glb');
+    if(!botOn()){BOT.st='';return}
+    const el=document.createElement('div');el.id='bot';
+    el.innerHTML='<div class="botsh"></div><canvas aria-hidden="true"></canvas><button class="bothit" aria-label="Ton robot : touche-le pour un conseil"></button><div class="botsay" role="status" hidden></div>';
+    document.body.appendChild(el);document.body.classList.add('botpad');
+    const cv=el.querySelector('canvas'),Rn=new T3.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'low-power'});
+    Rn.setPixelRatio(Math.min(2,devicePixelRatio||1));Rn.setSize(BW,BH,false);Rn.outputColorSpace=T3.SRGBColorSpace;Rn.toneMapping=T3.ACESFilmicToneMapping;
+    const S3=new T3.Scene(),C=new T3.PerspectiveCamera(28,BW/BH,.1,200);
+    S3.add(new T3.HemisphereLight(0xfff1d8,0x1a1208,1.4));
+    const k=new T3.DirectionalLight(0xffe2b0,2.4);k.position.set(4,8,6);S3.add(k);
+    const r1=new T3.DirectionalLight(0xffb347,2.6);r1.position.set(-5,4,-6);S3.add(r1);
+    const r2=new T3.DirectionalLight(0xffd27a,1.6);r2.position.set(6,3,-5);S3.add(r2);
+    const rob=g.scene;
+    rob.traverse(o=>{if(o.isMesh){const n=o.material.name||'',m=o.material.clone();
+      if(/Main/i.test(n)){m.color.set(0xf4f1ea);m.roughness=.22;m.metalness=.05}else if(/Grey/i.test(n)){m.color.set(0xd9a441);m.roughness=.28;m.metalness=.75}else{m.color.set(0x141416);m.roughness=.4;m.metalness=.3}
+      o.material=m;o.frustumCulled=false}});
+    S3.add(rob);
+    const box=new T3.Box3().setFromObject(rob),h=box.max.y-box.min.y,cy=box.min.y+h*.6,fit=h*1.42;
+    C.position.set(0,cy,(fit/2)/Math.tan(T3.MathUtils.degToRad(14)));C.lookAt(0,cy,0);
+    const mixer=new T3.AnimationMixer(rob),A={};for(const c of g.animations)A[c.name]=mixer.clipAction(c);
+    BR={T3,R:Rn,S3,C,rob,mixer,A,cur:null,el,x:0,tx:0,mode:'idle',ry:0,tr:0,next:performance.now()+bRnd(6000,12000),busy:0,last:performance.now(),acc:1,bounds:[0,0],bottom:'0px'};
+    el.querySelector('.bothit').addEventListener('click',e=>{e.stopPropagation();botTap()});
+    el.querySelector('.botsay').addEventListener('click',e=>{e.stopPropagation();botHush()});
+    botMeasure();botPlay('Idle');BOT.st='ok';BOT.nextTalk=Date.now()+bRnd(90000,150000);
+    botAfter(true);botEnter();requestAnimationFrame(botLoop);
+  }catch(e){BOT.st='no';const el=$('#bot');if(el)el.remove();document.body.classList.remove('botpad');BR=null}
+}
+function botKill(){document.body.classList.remove('botpad');if(BR){try{BR.R.dispose();BR.R.forceContextLoss()}catch(e){}BR.el.remove();BR=null}BOT.st='';BOT.sayOn=false;clearTimeout(BOT.sayT)}
+function botMeasure(){if(!BR)return;const a=$('#app')||document.body,r=a.getBoundingClientRect(),W=innerWidth;
+  const lo=Math.max(0,r.left-6),hi=Math.max(lo,Math.min(W,r.right+6)-BW);BR.bounds=[lo,hi];
+  if(document.body.classList.contains('navtop'))BR.bottom='calc(env(safe-area-inset-bottom,0px) + 4px)';
+  else{const tb=$('#tabs');BR.bottom=tb?Math.max(0,innerHeight-tb.getBoundingClientRect().top-10)+'px':'0px'}
+  BR.el.style.bottom=BR.bottom;BR.x=Math.max(lo,Math.min(hi,BR.x));BR.tx=Math.max(lo,Math.min(hi,BR.tx))}
+function botPlay(n,once){if(!BR||!BR.A[n])return;const a=BR.A[n],T3=BR.T3;if(BR.cur===a&&!once)return;
+  a.reset();a.setLoop(once?T3.LoopOnce:T3.LoopRepeat,once?1:Infinity);a.clampWhenFinished=!!once;a.enabled=true;a.setEffectiveWeight(1);a.fadeIn(.25).play();
+  if(BR.cur&&BR.cur!==a)BR.cur.fadeOut(.25);BR.cur=a;BR.busy=once?performance.now()+a.getClip().duration*1000-200:0}
+/* un nouvel endroit, assez loin d'où il est pour qu'on le voie marcher */
+function botFar(){const [lo,hi]=BR.bounds,m=Math.min(120,(hi-lo)/2);let x=BR.x;for(let i=0;i<8&&Math.abs(x-BR.x)<m;i++)x=lo+Math.random()*(hi-lo);return x}
+function botWalkTo(x,run){if(!BR)return;const [lo,hi]=BR.bounds;BR.tx=Math.max(lo,Math.min(hi,x));if(RM()){BR.x=BR.tx;return}
+  if(Math.abs(BR.tx-BR.x)<4)return;BR.mode=run||Math.abs(BR.tx-BR.x)>170?'run':'walk';if(!BR.busy)botPlay(BR.mode==='run'?'Running':'Walking')}
+function botEnter(){if(!BR)return;const [lo,hi]=BR.bounds,dest=lo+(hi-lo)*(.55+Math.random()*.35);
+  if(RM()){BR.x=BR.tx=dest}else{BR.x=lo-BW-10;BR.tx=BR.x;botWalkTo(dest,true)}
+  if(ls.get('asc27botd')!==today()){ls.set('asc27botd',today());setTimeout(()=>{const l=botLine(true);if(l)botSay(l[0],'Wave')},RM()?600:2200)}}
+function botLoop(now){
+  if(!BR)return;requestAnimationFrame(botLoop);
+  const dt=Math.min(.1,(now-BR.last)/1000);BR.last=now;if(document.hidden)return;
+  const hide=!!document.querySelector('#cfgw,#instw');BR.el.classList.toggle('off',hide);if(hide)return;
+  if(BR.mode!=='idle'){const sp=BR.mode==='run'?150:62,d=BR.tx-BR.x;BR.x+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);BR.tr=Math.sign(d)*1.15;
+    if(Math.abs(BR.tx-BR.x)<.5){BR.x=BR.tx;BR.mode='idle';BR.tr=0;if(!BR.busy)botPlay('Idle');BR.next=now+bRnd(14000,26000)}}
+  else if(!BR.busy&&!BOT.sayOn&&now>BR.next&&!RM())botWalkTo(botFar())
+  if(BR.busy&&now>BR.busy){BR.busy=0;botPlay(BR.mode==='run'?'Running':BR.mode==='walk'?'Walking':'Idle')}
+  if(!BOT.sayOn&&Date.now()>BOT.nextTalk&&BR.mode==='idle'&&!BR.busy){BOT.nextTalk=Date.now()+bRnd(100000,170000);const l=botLine();if(l)botSay(l[0],l[1])}
+  BR.ry+=(BR.tr-BR.ry)*Math.min(1,dt*7);BR.rob.rotation.y=BR.ry;BR.mixer.update(dt);
+  BR.acc+=dt;const moving=BR.mode!=='idle'||BR.busy||Math.abs(BR.tr-BR.ry)>.01;if(BR.acc<1/(moving?30:15))return;BR.acc=0;
+  BR.el.style.transform=`translate3d(${BR.x.toFixed(1)}px,0,0)`;BR.R.render(BR.S3,BR.C);if(BOT.sayOn)botBubble()}
+function botBubble(){const b=BR&&BR.el.querySelector('.botsay');if(!b||b.hidden)return;const W=innerWidth,bw=b.offsetWidth,cx=BR.x+BW/2,L=Math.max(12,Math.min(W-12-bw,cx-bw/2));
+  b.style.left=(L-BR.x).toFixed(1)+'px';b.style.setProperty('--tail',Math.max(16,Math.min(bw-16,cx-L)).toFixed(1)+'px')}
+function botSay(txt,anim){if(!BR||!txt)return;const b=BR.el.querySelector('.botsay');b.textContent=txt;b.hidden=false;b.classList.remove('in','out');void b.offsetWidth;b.classList.add('in');
+  BOT.sayOn=true;BOT.lastSay=Date.now();BOT.said.push(txt);if(BOT.said.length>12)BOT.said.shift();
+  if(BR.mode!=='idle'){BR.tx=BR.x;BR.mode='idle';BR.tr=0}if(anim&&!RM())botPlay(anim,anim!=='Idle');else if(!BR.busy)botPlay('Idle');
+  botBubble();clearTimeout(BOT.sayT);BOT.sayT=setTimeout(botHush,Math.min(8000,2800+txt.length*45));BR.next=performance.now()+bRnd(9000,16000)}
+function botHush(){clearTimeout(BOT.sayT);const b=BR&&BR.el.querySelector('.botsay');BOT.sayOn=false;if(!b||b.hidden)return;b.classList.remove('in');b.classList.add('out');setTimeout(()=>{if(!BOT.sayOn){b.hidden=true;b.classList.remove('out')}},220)}
+function botTap(){if(!BR)return;haptic(10);const n=Date.now();BOT.taps=BOT.taps.filter(x=>n-x<2500);BOT.taps.push(n);
+  if(BOT.taps.length>=5){BOT.taps=[];botSay('Hé, ça chatouille !','Dance');return}
+  const l=botLine();if(l)botSay(l[0],bPick(['Wave','Yes','ThumbsUp','Jump']))}
+/* ce que le robot peut dire, selon la page et ta journée (jamais de comparaison, jamais de pression) */
+function botLine(greet){
+  const t=today(),Lp=plan(t),D=doneOf(t),st=compute(),lv=levelOf(st.xp),d=new Date(),hr=d.getHours(),nmin=hr*60+d.getMinutes(),nm=(S.main.me&&S.main.me.n)||'',goal=CF().goal||'';
+  const todo=Lp.filter(r=>T[r.id]&&T[r.id].x&&!D.has(r.id)&&!D.has('!'+r.id)),hasHard=Lp.some(r=>r.id==='hard'),hard=D.has('hard');
+  if(greet){const n=todo.length;return [hr<11?`Salut${nm?' '+nm:''} ! ${n?`${n} tâche${n>1?'s':''} aujourd’hui. On commence par la première ?`:'Belle journée devant toi.'}`:hr<18?`Re${nm?' '+nm:''} ! ${n?`Il te reste ${n} tâche${n>1?'s':''}.`:'Tout est coché, respect.'}`:`Bonsoir${nm?' '+nm:''}. ${n?`Encore ${n} tâche${n>1?'s':''} avant de dormir.`:'Journée bouclée. Repose-toi bien.'}`,'Wave']}
+  const nx=todo.find(r=>tm(r.t)>=nmin-15),L=[];
+  const say=(x,a)=>L.push([x,a||'Yes']);
+  if(tab==='jour'||tab==='agenda'){
+    if(todo.length)say(`Il te reste ${todo.length} tâche${todo.length>1?'s':''} aujourd’hui.`);else if(Lp.length)say('Tout est coché aujourd’hui. Respect.','ThumbsUp');
+    if(nx)say(`Prochaine étape : « ${T[nx.id].t} » à ${hh(nx.t)}.`);
+    if(hasHard&&!hard)say('Ton activité difficile t’attend : 1 h, téléphone dans une autre pièce.');
+    if(hard)say('Activité difficile faite. Le plus dur est derrière toi.','ThumbsUp');
+    if(!D.has('defi'))say('Le défi du jour vaut 30 XP. Tu le tentes ?');
+    if(st.streak>=2)say(`Série de ${st.streak} jours. Ne casse pas la chaîne.`,'ThumbsUp');
+    say(`Plus que ${lv.need-lv.into} XP avant le niveau ${lv.L+1}.`);
+    if(goal)say(`Ton sommet 2027 : ${goal}. Un pas aujourd’hui suffit.`);
+    if(hr>=21)say('Pense à couper les écrans avant de dormir. Le sommeil, c’est aussi de l’entraînement.');
+    if(hr<10)say('Un grand verre d’eau et un peu de lumière du jour : bon départ.');
+  }else if(tab==='annee'){const q=Object.keys(S.main.quests||{}).length;
+    say('Chaque mois a son boss. Coche ses quêtes pour le battre.');
+    say(q?`${q} quête${q>1?'s':''} cochée${q>1?'s':''} cette année. Chacune vaut 20 XP.`:'Les quêtes du mois valent 20 XP chacune. Commence par la plus simple.');
+    say('Une semaine, une petite mission. Pas besoin de tout faire d’un coup.');
+  }else if(tab==='salle'){const k=dayKind(t);
+    say(/gym/.test(k)?'Séance aujourd’hui. Échauffe-toi 5 minutes avant.':'Pas de séance aujourd’hui : la récupération fait aussi progresser.');
+    say('Garde toujours 1 ou 2 répétitions en réserve. La technique d’abord.');say('Bois de l’eau pendant ta séance.');
+    say('Une douleur vive ? On arrête et on en parle à un adulte.','No');
+  }else if(tab==='looks'){
+    say('Le meilleur soin, c’est le sommeil.');say('Crème solaire si tu restes longtemps dehors, même l’hiver.');
+    say('La seule personne à battre, c’est toi d’hier.','ThumbsUp');say('Épaules relâchées, tête droite : la posture, ça se voit tout de suite.');
+  }else if(tab==='trading'){
+    say('Ici tout est en simulation : se tromper ne coûte rien et apprend beaucoup.');say('Pas d’argent réel : on s’entraîne, on écrit ses règles, on garde la tête froide.','No');
+    say('Une leçon par jour vaut mieux que dix d’un coup.');
+  }else if(tab==='savoir'){
+    say('10 minutes de leçon par jour, et en décembre tu seras fort.');say('Relis la leçon d’hier avant d’attaquer la suivante.');
+  }else if(tab==='explore'){
+    say('Active la carte pour trouver des spots autour de toi.');say('Dehors, reste prudent et dis à quelqu’un où tu vas.');
+  }else if(tab==='moi'){
+    say(`Niveau ${lv.L} · ${lv.title}. Beau parcours${nm?', '+nm:''}.`,'ThumbsUp');say('Pense à exporter ta sauvegarde de temps en temps.');
+    say('Je te dérange ? Tu peux me couper ici, dans « Robot compagnon ».','Wave');
+  }
+  if(!L.length)say(`Plus que ${lv.need-lv.into} XP avant le niveau ${lv.L+1}.`);
+  return bPick(L)}
+/* après chaque affichage : il réagit à ce qui vient de se passer */
+function botAfter(init){
+  if(BOT.st!=='ok'||!BR)return;botMeasure();
+  const t=today(),D=doneOf(t),st=compute(),lv=levelOf(st.xp),hard=D.has('hard'),ds=dayStat(t),ev=[];
+  if(!init&&BOT.xp!==null&&BOT.day===t){
+    if(lv.L>BOT.lv)ev.push([`Niveau ${lv.L} ! ${lv.title}.`,'Dance',1]);
+    else if(ds.perfect&&!BOT.perf)ev.push(['Journée parfaite ! +50 XP. Profite, tu l’as gagné.','Dance',1]);
+    else if(hard&&!BOT.hard)ev.push(['1 h sans téléphone. Respect.','Jump',1]);
+    else if(st.xp>BOT.xp)ev.push([bPick([['Bien joué !'],['Une de plus.'],['Ça avance.'],['Propre.'],['Continue comme ça.'],['Petit à petit, on monte.']])[0],bPick(['ThumbsUp','Yes']),.35]);
+    else if(st.xp<BOT.xp&&[...D].some(x=>x[0]==='!'))ev.push(['Pas grave. Le plus important, c’est de revenir demain.','Yes',.5]);
+  }
+  BOT.xp=st.xp;BOT.lv=lv.L;BOT.hard=hard;BOT.perf=ds.perfect;BOT.day=t;
+  const moved=BOT.tab&&BOT.tab!==tab;BOT.tab=tab;if(init)return;
+  if(ev.length){const [x,a,p]=ev[0];if(Math.random()<p)botSay(x,a);return}
+  if(moved){botHush();botWalkTo(botFar(),true);
+    if(Date.now()-BOT.lastSay>15000&&Math.random()<.55)setTimeout(()=>{if(!BR)return;const l=botLine();if(l)botSay(l[0],l[1])},RM()?300:1100)}
+}
+addEventListener('resize',()=>{if(BR)botMeasure()});
+Object.defineProperty(window,'__bot',{get:()=>BR?{x:BR.x,tx:BR.tx,mode:BR.mode,busy:!!BR.busy,say:BOT.sayOn}:null});
+{let sT=0;document.addEventListener('scroll',()=>{if(!BR)return;BR.el.classList.add('dim');clearTimeout(sT);sT=setTimeout(()=>BR&&BR.el.classList.remove('dim'),900)},true)}
 render();
 if(WEBV){if(needInstall())showInstall();else gate()}
+botBoot();
 }
 </script>
 

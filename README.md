@@ -32,6 +32,7 @@ Want it even more personal? Optional: the app gives you a message for ChatGPT, G
 - **Explore:** find street workouts, tracks, pitches, parks and viewpoints near you, and capture them on site.
 - **Simple setup:** tap-to-answer questions, plus optional AI personalisation.
 - **15 skills to master:** languages, guitar, piano, drawing, video editing, business, writing, code, chess, trading and more, each with a lesson per theme.
+- **A robot companion:** the little 3D robot from the ads walks along the bottom of the screen, moves when you change page, cheers when you tick a task and drops a short, useful tip now and then. Tap it for a tip; turn it off in **Moi → Robot compagnon**.
 - **Safe for teens:** gentle neck and posture exercises (never to failure, never with a pushing hand), sleep first, no diet, no calorie counting, no supplements, sun protection, and no photo or video of yourself ever required.
 
 ## Your data
@@ -39,3 +40,8 @@ Want it even more personal? Optional: the app gives you a message for ChatGPT, G
 Your progress is saved automatically on your device, with an automatic backup copy. A damaged save is never written over: the app falls back to the backup and keeps the damaged one aside. Nothing is sent online, except your position when you use Explore (it asks OpenStreetMap for the spots around you).
 
 There is no account and no cloud sync. To move to another phone or browser: **Moi → Exporter**, then **Importer** on the new one.
+
+
+## Credits
+
+Robot: RobotExpressive by Tomás Laulhé, modified by Don McCurdy (CC0 1.0). 3D: three.js (MIT licence, see lib/LICENSE).
